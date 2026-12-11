@@ -10,6 +10,7 @@ add_library(cafe_core
     src/MenuFactory.cpp
     src/Discount.cpp
     src/Order.cpp
+    src/OrderBook.cpp
 )
 target_include_directories(cafe_core PUBLIC include)
 
