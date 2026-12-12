@@ -1,6 +1,8 @@
 #include "cafe/MenuFactory.h"
+#include "cafe/Catalog.h"
 #include "cafe/Order.h"
 #include "cafe/OrderBook.h"
+#include "cafe/Receipt.h"
 
 #include <cassert>
 #include <stdexcept>
@@ -19,6 +21,20 @@ int main() {
     try { dishes.create("", 350, 280); }
     catch (const std::invalid_argument&) { rejected = true; }
     assert(rejected);
+
+    const auto catalog = cafe::makeCatalog();
+    assert(catalog.size() == 8);
+    assert(catalog[0]->description().find("Блюдо") == 0);
+    assert(catalog[4]->description().find("Напиток") == 0);
+
+    cafe::Order receiptOrder(3);
+    receiptOrder.add(catalog[0], 2);
+    receiptOrder.add(catalog[4], 1);
+    receiptOrder.setDiscount(std::make_shared<cafe::PercentDiscount>(10, "Студенческая 10%"));
+    const std::string receipt = cafe::makeReceipt(receiptOrder);
+    assert(receipt.find("ЧЕК №3") != std::string::npos);
+    assert(receipt.find("Сумма: 940 руб.") != std::string::npos);
+    assert(receipt.find("ИТОГО: 846 руб.") != std::string::npos);
 
     cafe::OrderBook book;
     cafe::Order& order = book.create();

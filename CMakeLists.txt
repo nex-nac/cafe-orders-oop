@@ -11,8 +11,13 @@ add_library(cafe_core
     src/Discount.cpp
     src/Order.cpp
     src/OrderBook.cpp
+    src/Catalog.cpp
+    src/Receipt.cpp
 )
 target_include_directories(cafe_core PUBLIC include)
+
+add_executable(cafe_demo src/demo.cpp)
+target_link_libraries(cafe_demo PRIVATE cafe_core)
 
 include(CTest)
 if(BUILD_TESTING)
