@@ -31,13 +31,13 @@ void OrderBook::save(const std::string& path, const std::vector<std::shared_ptr<
     }
     out.close();
     if (!out) throw std::runtime_error("Не удалось записать файл заказов");
-    std::filesystem::rename(temporary, file); // Старый файл остаётся целым до завершения записи.
+    std::filesystem::rename(temporary, file); //старый файл остаётся целым до завершения записи
 }
 
 void OrderBook::load(const std::string& path, const std::vector<std::shared_ptr<const MenuItem>>& catalog) {
     OrderBook restored;
     if (!std::filesystem::exists(path)) {
-        *this = std::move(restored); // Первый запуск: файла ещё нет.
+        *this = std::move(restored); //первый запуск файла ещё нет
         return;
     }
     std::ifstream in(path);
