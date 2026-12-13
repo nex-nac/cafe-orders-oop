@@ -123,4 +123,38 @@ int main() {
     CHECK(rejected);
     CHECK(loaded.orders().size() == 3); //ошибка чтения не стирает открытые заказы
     std::filesystem::remove(broken);
+
+    //новая цена в меню не меняет уже оформленный заказ
+    const auto menuFile = std::filesystem::path("test_menu.txt");
+    const auto historyFile = std::filesystem::path("test_menu_orders.txt");
+    std::filesystem::remove(menuFile);
+    std::filesystem::remove(historyFile);
+    cafe::Catalog editable;
+    cafe::OrderBook history;
+    cafe::Order& oldOrder = history.create();
+    oldOrder.add(editable.items()[0], 1);
+    editable.replace(0, false, "Паста новая", 490, 300);
+    CHECK(!editable.entry(0).active);
+    CHECK(editable.entry(editable.size() - 1).active);
+    CHECK(oldOrder.total() == 390);
+    cafe::Order& newOrder = history.create();
+    newOrder.add(editable.items().back(), 1);
+    newOrder.setDiscount(std::make_shared<cafe::PercentDiscount>(17, "Своя 17%"));
+    CHECK(newOrder.total() == 407);
+    editable.deactivate(1);
+    editable.save(menuFile.string());
+    history.save(historyFile.string(), editable.items());
+
+    cafe::Catalog reopenedMenu;
+    reopenedMenu.load(menuFile.string());
+    cafe::OrderBook reopenedHistory;
+    reopenedHistory.load(historyFile.string(), reopenedMenu.items());
+    CHECK(reopenedMenu.size() == editable.size());
+    CHECK(!reopenedMenu.entry(0).active);
+    CHECK(!reopenedMenu.entry(1).active);
+    CHECK(reopenedHistory.find(1)->total() == 390);
+    CHECK(reopenedHistory.find(2)->total() == 407);
+    CHECK(reopenedHistory.find(2)->discountPercent() == 17);
+    std::filesystem::remove(menuFile);
+    std::filesystem::remove(historyFile);
 }
