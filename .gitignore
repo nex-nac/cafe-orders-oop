@@ -1,2 +1,5 @@
 build/
+build-release/
 .DS_Store
+cafe_orders.txt
+cafe_orders.txt.tmp

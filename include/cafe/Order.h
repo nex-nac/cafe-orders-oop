@@ -29,6 +29,7 @@ public:
     void remove(std::size_t index);
     void setDiscount(std::shared_ptr<const Discount> strategy);
     const std::string discountName() const { return discount_->name(); }
+    int discountPercent() const { return discount_->percent(); }
     void advanceStatus();
     int subtotal() const;
     int discount() const;

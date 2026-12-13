@@ -11,6 +11,7 @@ add_library(cafe_core
     src/Discount.cpp
     src/Order.cpp
     src/OrderBook.cpp
+    src/OrderStorage.cpp
     src/Catalog.cpp
     src/Receipt.cpp
 )
